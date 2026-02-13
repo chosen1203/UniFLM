@@ -1,0 +1,47 @@
+# 忽略 Python 缓存
+__pycache__/
+*.py[cod]
+
+# 忽略 深度学习大模型文件 (这些几百MB的文件绝对不能传)
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.weights
+*.h5
+*.t7
+model_best.pth
+checkpoint.pth
+
+# 忽略 数据集文件夹 (根据你的实际情况，把存图片的文件夹名字加进去)
+dataset/
+data/
+datasets/
+results/
+output/
+
+# 忽略 虚拟环境
+venv/
+env/
+.env
+
+# 忽略 VS Code 配置
+.vscode/
+
+# --- 在原有内容的基础上追加以下内容 ---
+
+# 忽略所有压缩包
+*.zip
+*.tar
+*.gz
+*.rar
+
+# 忽略所有 CSV 数据文件 (太大了)
+*.csv
+
+# 忽略 Python 序列化文件 (那个1.2GB的文件就是这个)
+*.pkl
+
+# 忽略 Excel 文件
+*.xlsx
+*.xls

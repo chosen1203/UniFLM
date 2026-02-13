@@ -1,0 +1,9 @@
+[epoch: 0]
+train_loss: 5.2034
+lr: 0.000100
+dice: 0.085
+global correct: 92.6
+average row correct: ['93.2', '39.7', '1.7']
+IoU: ['92.8', '11.1', '0.1']
+mean IoU: 34.6
+

@@ -1,0 +1,77 @@
+import os
+from PIL import Image
+import numpy as np
+from torch.utils.data import Dataset
+
+
+class DriveDataset(Dataset):
+    def __init__(self, root: str, train: bool, transforms=None,target_size=(224,224)):
+        super(DriveDataset, self).__init__()
+        self.target_size=target_size
+        if train:
+            self.image_root = os.path.join(root, "train", "images")
+            self.mask_root = os.path.join(root, "train", "masks_bones")
+        else:
+            self.image_root = os.path.join(root, "val", "images")
+            self.mask_root = os.path.join(root, "val", "masks_bones")
+        assert os.path.exists(self.image_root), f"path '{self.image_root}' does not exist."
+        assert os.path.exists(self.mask_root), f"path '{self.mask_root}' does not exist."
+
+        image_names = [p for p in os.listdir(self.image_root) if p.endswith(".png")]
+        mask_names = [p for p in os.listdir(self.mask_root) if p.endswith(".png")]
+        assert len(image_names) > 0, f"not find any images in {self.image_root}."
+
+        self.transforms = transforms
+        self.images_path = [os.path.join(self.image_root, n) for n in sorted(image_names)]
+        self.masks_path = [os.path.join(self.mask_root, n) for n in sorted(mask_names)]
+
+    def __getitem__(self, idx):
+        # Load the image and mask
+        # 加载图像和掩码后立即调整尺寸
+        #print(self.images_path[idx].split('/')[-1],self.masks_path[idx].split('/')[-1],sep=' ')
+        img = Image.open(self.images_path[idx]).convert('RGB')
+        img = img.resize(self.target_size, Image.BILINEAR)  # 图像使用双线性插值
+        
+        mask = Image.open(self.masks_path[idx]).convert('L')
+        mask = mask.resize(self.target_size, Image.NEAREST)  # 掩码使用最近邻插值
+
+
+        # Convert the mask to numpy array
+        # mask = np.array(mask)
+
+        # 获取掩码中独特的灰度值
+        # unique_values = np.unique(mask)
+        
+        # # 创建映射，映射到 [0, 1, 2, ...] 的标签
+        # value_to_label = {value: i for i, value in enumerate(unique_values)}
+
+        # # 将掩码的每个灰度值替换为新的标签
+        # new_mask = np.array([[value_to_label[val] for val in row] for row in mask])
+
+        # # 将新的标签图像转换回PIL格式
+        # new_mask = Image.fromarray(new_mask.astype(np.uint8))
+
+        # Optionally apply transformations
+        if self.transforms is not None:
+            img, mask = self.transforms(img, mask)
+
+        return img, mask
+
+    def __len__(self):
+        return len(self.images_path)
+
+    @staticmethod
+    def collate_fn(batch):
+        images, targets = list(zip(*batch))
+        batched_imgs = cat_list(images, fill_value=0)
+        batched_targets = cat_list(targets, fill_value=255)
+        return batched_imgs, batched_targets
+
+
+def cat_list(images, fill_value=0):
+    max_size = tuple(max(s) for s in zip(*[img.shape for img in images]))
+    batch_shape = (len(images),) + max_size
+    batched_imgs = images[0].new(*batch_shape).fill_(fill_value)
+    for img, pad_img in zip(images, batched_imgs):
+        pad_img[..., :img.shape[-2], :img.shape[-1]].copy_(img)
+    return batched_imgs
