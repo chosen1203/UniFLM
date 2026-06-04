@@ -1,0 +1,8 @@
+# 推理输出文件 (不提交)
+output/
+results/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
